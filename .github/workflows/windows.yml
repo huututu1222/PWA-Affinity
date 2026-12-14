@@ -1,0 +1,26 @@
+name: Windows build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and check CPU policy
+        shell: powershell
+        run: .\build.ps1 -Test -BuildFixtures -Package
+      - name: Preserve build for manual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: PwaAffinity-Windows
+          path: dist/*
+          if-no-files-found: error
